@@ -24,14 +24,14 @@
     color: #c9d1d9;
     font-family: "JetBrains Mono","Fira Code","Cascadia Code",Consolas,monospace;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    height: 100dvh; padding: 1.5rem;
+    height: 100dvh; padding: 1.25rem;
     overflow: hidden;
   }
 
   .glow-orb {
-    position: fixed; top: -200px; left: 50%; transform: translateX(-50%);
-    width: 640px; height: 640px;
-    background: radial-gradient(circle, rgba(210,168,255,0.06) 0%, transparent 70%);
+    position: fixed; top: -220px; left: 50%; transform: translateX(-50%);
+    width: 680px; height: 680px;
+    background: radial-gradient(circle, rgba(210,168,255,0.065) 0%, transparent 70%);
     pointer-events: none; z-index: 0;
     animation: orb-pulse 6s ease-in-out infinite;
   }
@@ -40,21 +40,27 @@
     50% { opacity: 1; transform: translateX(-50%) scale(1.15); }
   }
 
-  /* ── Terminal Window (fixed viewport height) ── */
+  /* ── Main Window (fixed viewport height) ── */
   .terminal {
-    max-width: 900px; width: 100%;
-    height: min(680px, calc(100dvh - 4.5rem));
+    max-width: 960px; width: 100%;
+    height: min(720px, calc(100dvh - 4.2rem));
     display: flex; flex-direction: column;
     background: #161b22; border: 1px solid #30363d; border-radius: 10px;
     overflow: hidden; position: relative; z-index: 1;
     box-shadow: 0 0 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(210,168,255,0.05);
   }
+
+  /* ── Window Bar & Dual Tabs ── */
   .terminal-bar {
     flex: 0 0 auto;
-    display: flex; align-items: center; gap: 8px;
-    padding: 11px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 9px 14px;
     background: #21262d; border-bottom: 1px solid #30363d;
     user-select: none;
+  }
+  .window-dots {
+    display: flex; align-items: center; gap: 8px;
+    flex: 0 0 auto;
   }
   .terminal-bar .dot { width: 12px; height: 12px; border-radius: 50%; cursor: default; }
   .td-r { background: #ff5f56; cursor: pointer !important; }
@@ -63,33 +69,60 @@
   .td-y:hover { background: #e0a820; }
   .td-g { background: #27c93f; cursor: pointer !important; }
   .td-g:hover { background: #33d94b; }
+
+  .tab-switcher {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #0d1117; border: 1px solid #30363d; border-radius: 7px;
+    padding: 3px;
+  }
+  .tab-btn {
+    appearance: none; border: none; background: transparent;
+    color: #8b949e; font-family: inherit; font-size: 0.74rem; font-weight: 600;
+    padding: 4px 11px; border-radius: 5px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .tab-btn:hover { color: #c9d1d9; }
+  .tab-btn.active {
+    background: #21262d; color: #f0f6fc;
+    box-shadow: inset 0 0 0 1px rgba(210,168,255,0.22);
+  }
+  .tab-btn .prompt-sym { color: #7ee787; }
+  .tab-btn .count-pill {
+    font-size: 0.66rem; font-weight: 400;
+    padding: 0 5px; border-radius: 999px;
+    background: rgba(126,231,135,0.12); color: #7ee787;
+    border: 1px solid rgba(126,231,135,0.24);
+  }
+
   .terminal-bar .ttl {
-    flex: 1; text-align: center;
-    color: #8b949e; font-size: 0.78rem; margin-right: 40px;
-    letter-spacing: 0.02em;
+    color: #6e7681; font-size: 0.74rem;
+    letter-spacing: 0.02em; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+    text-align: right; min-width: 110px;
   }
 
   /* ── Stack Badges Strip ── */
   .profile-strip {
     flex: 0 0 auto;
-    padding: 12px 18px;
+    padding: 11px 16px;
     background: #12171e;
     border-bottom: 1px solid #21262d;
   }
   .profile-strip.collapsed { display: none; }
   .cols { display: flex; gap: 10px; flex-wrap: wrap; }
   .col {
-    flex: 1; min-width: 170px;
+    flex: 1; min-width: 165px;
     background: #0d1117; border: 1px solid #21262d; border-radius: 8px;
-    padding: 9px 12px;
+    padding: 8px 11px;
   }
-  .col-ai { flex: 1.8; min-width: 260px; border-color: rgba(210,168,255,0.18); }
-  .col-py { flex: 0.8; min-width: 130px; border-color: rgba(126,231,135,0.18); }
+  .col-ai { flex: 1.75; min-width: 250px; border-color: rgba(210,168,255,0.18); }
+  .col-py { flex: 1.05; min-width: 170px; border-color: rgba(126,231,135,0.18); }
   .col-hw { flex: 1; min-width: 165px; border-color: rgba(255,165,0,0.16); }
 
   .col-title {
-    font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.09em;
-    margin-bottom: 7px; padding-bottom: 5px; border-bottom: 1px solid #21262d;
+    font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.09em;
+    margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid #21262d;
   }
   .col-ai .col-title { color: #d2a8ff; }
   .col-py .col-title { color: #7ee787; }
@@ -97,7 +130,7 @@
 
   .tag {
     display: inline-block; padding: 2px 7px; border-radius: 4px;
-    font-size: 0.74rem; margin: 2px 4px 2px 0;
+    font-size: 0.72rem; margin: 2px 3px 2px 0;
   }
   .tag.ai {
     background: linear-gradient(135deg,rgba(255,107,107,0.12),rgba(255,165,0,0.12),rgba(255,235,59,0.12),rgba(126,231,135,0.12),rgba(88,166,255,0.12),rgba(210,168,255,0.12));
@@ -115,12 +148,17 @@
   .tag.py { color: #7ee787; background: rgba(126,231,135,0.1); border: 1px solid rgba(126,231,135,0.25); }
   .tag.hw { color: #ffa657; background: rgba(255,165,0,0.08); border: 1px solid rgba(255,165,0,0.18); }
 
-  /* ── xterm.js Viewport (outer padding + inner zero-padding fit target) ── */
-  .xterm-wrap {
+  /* ── View Panes ── */
+  .pane {
     flex: 1 1 auto;
     min-height: 0;
     display: flex;
     flex-direction: column;
+  }
+  .pane.hidden { display: none !important; }
+
+  /* ── xterm.js Viewport (outer padding + inner zero-padding fit target) ── */
+  .xterm-wrap {
     padding: 10px 14px 12px;
     background: #161b22;
     cursor: text;
@@ -132,14 +170,136 @@
     position: relative;
     overflow: hidden;
   }
-  .xterm-viewport::-webkit-scrollbar { width: 7px; }
-  .xterm-viewport::-webkit-scrollbar-track { background: #161b22; }
-  .xterm-viewport::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
-  .xterm-viewport::-webkit-scrollbar-thumb:hover { background: #484f58; }
+  .xterm-viewport::-webkit-scrollbar,
+  .projects-scroll::-webkit-scrollbar { width: 7px; }
+  .xterm-viewport::-webkit-scrollbar-track,
+  .projects-scroll::-webkit-scrollbar-track { background: #161b22; }
+  .xterm-viewport::-webkit-scrollbar-thumb,
+  .projects-scroll::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+  .xterm-viewport::-webkit-scrollbar-thumb:hover,
+  .projects-scroll::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
+  /* ── Projects Showcase Pane ── */
+  .projects-pane {
+    background: #161b22;
+  }
+  .projects-toolbar {
+    flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 1px solid #21262d;
+    background: #141920;
+    flex-wrap: wrap;
+  }
+  .filter-group {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .filter-btn {
+    appearance: none; border: 1px solid #30363d; background: #0d1117;
+    color: #8b949e; font-family: inherit; font-size: 0.72rem;
+    padding: 4px 9px; border-radius: 5px; cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .filter-btn:hover { color: #c9d1d9; border-color: #484f58; }
+  .filter-btn.active {
+    color: #7ee787; border-color: rgba(126,231,135,0.4);
+    background: rgba(126,231,135,0.09);
+  }
+  .toolbar-meta {
+    font-size: 0.71rem; color: #6e7681;
+  }
+  .toolbar-meta code { color: #d2a8ff; }
+
+  .projects-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 16px 18px;
+  }
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .proj-card {
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-radius: 8px;
+    padding: 13px 14px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    transition: border-color 0.16s ease, transform 0.16s ease;
+  }
+  .proj-card:hover {
+    border-color: rgba(210,168,255,0.35);
+  }
+  .proj-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  }
+  .proj-cat {
+    font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #8b949e; margin-bottom: 3px;
+  }
+  .proj-cat[data-cat="rf"] { color: #ffa657; }
+  .proj-cat[data-cat="agent"] { color: #d2a8ff; }
+  .proj-cat[data-cat="edtech"] { color: #58a6ff; }
+  .proj-cat[data-cat="systems"] { color: #7ee787; }
+
+  .proj-title {
+    font-size: 0.88rem; font-weight: 600; color: #f0f6fc;
+    text-decoration: none; word-break: break-word;
+  }
+  .proj-title:hover { color: #a5d6ff; }
+
+  .proj-badges {
+    display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+  }
+  .star-pill {
+    font-size: 0.68rem; color: #e3b341;
+    background: rgba(227,179,65,0.1);
+    border: 1px solid rgba(227,179,65,0.28);
+    padding: 1px 6px; border-radius: 4px; white-space: nowrap;
+  }
+  .lang-pill {
+    font-size: 0.68rem; color: #8b949e;
+    background: #161b22; border: 1px solid #30363d;
+    padding: 1px 6px; border-radius: 4px; white-space: nowrap;
+  }
+  .proj-summary {
+    font-size: 0.76rem; line-height: 1.55; color: #8b949e;
+  }
+  .proj-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-wrap: wrap; padding-top: 8px; border-top: 1px solid #161b22;
+  }
+  .proj-tags {
+    display: flex; flex-wrap: wrap; gap: 4px;
+  }
+  .mini-tag {
+    font-size: 0.66rem; color: #7ee787;
+    background: rgba(126,231,135,0.07);
+    border: 1px solid rgba(126,231,135,0.18);
+    padding: 1px 5px; border-radius: 3px;
+  }
+  .proj-actions {
+    display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
+  }
+  .act-link, .act-btn {
+    appearance: none; background: #161b22; border: 1px solid #30363d;
+    color: #c9d1d9; font-family: inherit; font-size: 0.69rem;
+    padding: 3px 8px; border-radius: 4px; cursor: pointer;
+    text-decoration: none; white-space: nowrap;
+    transition: border-color 0.14s ease, color 0.14s ease;
+  }
+  .act-link:hover, .act-btn:hover {
+    border-color: #58a6ff; color: #a5d6ff;
+  }
+  .act-btn.tty-btn:hover {
+    border-color: #d2a8ff; color: #d2a8ff;
+  }
 
   footer {
     flex: 0 0 auto;
-    margin-top: 0.85rem; color: #484f58; font-size: 0.74rem;
+    margin-top: 0.75rem; color: #484f58; font-size: 0.74rem;
     position: relative; z-index: 1;
     letter-spacing: 0.02em;
   }
@@ -151,11 +311,13 @@
     background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.025) 2px,rgba(0,0,0,0.025) 4px);
   }
 
-  @media (max-width: 640px) {
-    body { padding: 0.5rem; }
-    .terminal { height: calc(100dvh - 2.6rem); }
-    .profile-strip { padding: 10px 12px; }
+  @media (max-width: 720px) {
+    body { padding: 0.45rem; }
+    .terminal { height: calc(100dvh - 2.4rem); }
+    .terminal-bar .ttl { display: none; }
+    .profile-strip { padding: 9px 11px; }
     .col, .col-ai, .col-py, .col-hw { min-width: 100%; flex: 1 1 100%; }
+    .projects-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -166,38 +328,71 @@
 
 <div class="terminal">
   <div class="terminal-bar">
-    <span class="dot td-r" title="Close session" onclick="window.close()||(window.location='about:blank')"></span>
-    <span class="dot td-y" title="Toggle stack header" id="toggle-badges"></span>
-    <span class="dot td-g" title="Toggle fullscreen" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()"></span>
-    <span class="ttl" id="term-title">luyii@edge: ~ — zsh — 80×24</span>
+    <div class="window-dots">
+      <span class="dot td-r" title="Close session" onclick="window.close()||(window.location='about:blank')"></span>
+      <span class="dot td-y" title="Toggle stack header" id="toggle-badges"></span>
+      <span class="dot td-g" title="Toggle fullscreen" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()"></span>
+    </div>
+
+    <div class="tab-switcher" role="tablist" aria-label="Workspace view">
+      <button type="button" class="tab-btn active" id="tab-tty" data-tab="tty" role="tab" aria-selected="true">
+        <span class="prompt-sym">&gt;_</span> zsh
+      </button>
+      <button type="button" class="tab-btn" id="tab-projects" data-tab="projects" role="tab" aria-selected="false">
+        ~/projects <span class="count-pill" id="proj-count">8</span>
+      </button>
+    </div>
+
+    <span class="ttl" id="term-title">luyii@edge: ~ — 80×24</span>
   </div>
 
   <div class="profile-strip" id="profile-strip">
     <div class="cols">
       <div class="col col-ai">
-        <div class="col-title">⚡ AI Harness &amp; Web</div>
+        <div class="col-title">⚡ AI Harness &amp; Full-Stack</div>
         <span class="tag ai"><span>Gemini</span></span>
         <span class="tag ai"><span>Codex</span></span>
         <span class="tag ai"><span>DeepSeek Harness</span></span>
-        <span class="tag web">HTML5</span>
-        <span class="tag web">JavaScript</span>
-        <span class="tag web">Node.js</span>
+        <span class="tag web">TypeScript</span>
+        <span class="tag web">React</span>
         <span class="tag web">Vue</span>
+        <span class="tag web">.NET 10</span>
       </div>
       <div class="col col-py">
-        <div class="col-title">✍️ Handcrafted</div>
+        <div class="col-title">✍️ Handcrafted Core</div>
         <span class="tag py">Python</span>
+        <span class="tag py">Native C</span>
+        <span class="tag py">C#</span>
       </div>
       <div class="col col-hw">
-        <div class="col-title">🔧 Silicon &amp; Edge</div>
+        <div class="col-title">🔧 RF, Silicon &amp; Edge</div>
         <span class="tag hw">ESP32</span>
         <span class="tag hw">Raspberry Pi</span>
+        <span class="tag hw">HackRF SDR</span>
       </div>
     </div>
   </div>
 
-  <div class="xterm-wrap" id="terminal-wrap">
+  <!-- Tab 1: Interactive xterm.js TTY -->
+  <div class="pane xterm-wrap" id="pane-tty">
     <div class="xterm-host" id="terminal-container"></div>
+  </div>
+
+  <!-- Tab 2: Curated Open-Source Repositories -->
+  <div class="pane projects-pane hidden" id="pane-projects">
+    <div class="projects-toolbar">
+      <div class="filter-group" id="filter-group">
+        <button type="button" class="filter-btn active" data-filter="all">All (8)</button>
+        <button type="button" class="filter-btn" data-filter="rf">RF &amp; DroneID</button>
+        <button type="button" class="filter-btn" data-filter="edtech">EdTech &amp; Desktop</button>
+        <button type="button" class="filter-btn" data-filter="agent">MCP &amp; Agent</button>
+        <button type="button" class="filter-btn" data-filter="systems">Embedded &amp; Ops</button>
+      </div>
+      <div class="toolbar-meta">Tip: click <code>inspect</code> to pipe repo specs into <code>zsh</code></div>
+    </div>
+    <div class="projects-scroll">
+      <div class="projects-grid" id="projects-grid"></div>
+    </div>
   </div>
 </div>
 
@@ -213,7 +408,7 @@
     dim: '\x1b[2m',
     red: '\x1b[38;2;255;123;114m',
     green: '\x1b[38;2;126;231;135m',
-    yellow: '\x1b[38;2;210;153;34m',
+    yellow: '\x1b[38;2;227;179;65m',
     blue: '\x1b[38;2;88;166;255m',
     sky: '\x1b[38;2;165;214;255m',
     purple: '\x1b[38;2;210;168;255m',
@@ -223,6 +418,147 @@
   };
 
   const BOOT_TIME = Date.now();
+
+  // Single source of truth for curated public GitHub repositories
+  const PROJECTS = [
+    {
+      slug: 'light-rid-scanner',
+      repo: 'Light_RID_Scanner',
+      category: 'rf',
+      categoryLabel: 'RF & Drone Telemetry',
+      stars: 40,
+      lang: 'Python',
+      tags: ['Raspberry Pi', 'OpenDroneID', 'Wi-Fi Monitor'],
+      url: 'https://github.com/luyii-code-1/Light_RID_Scanner',
+      summary: 'Fixed-station & multi-node ASTM F3411 / OpenDroneID Wi-Fi drone detector for Raspberry Pi with real-time map dashboard, model identification, and webhook alerts.',
+      details: [
+        'Passive Wi-Fi Remote ID (ASTM F3411 / OpenDroneID) frame capture & real-time decoding on Raspberry Pi.',
+        'Includes local web map dashboard, systemd/AP self-maintenance, WeCom alerts, and multi-station node aggregation.',
+      ],
+    },
+    {
+      slug: 'dji-ocusync-droneid',
+      repo: 'dji-ocusync-droneid-research',
+      category: 'rf',
+      categoryLabel: 'RF & Protocol Research',
+      stars: 38,
+      lang: 'Python',
+      tags: ['HackRF SDR', 'OcuSync PHY', 'IQ Analysis'],
+      url: 'https://github.com/luyii-code-1/dji-ocusync-droneid-research',
+      summary: 'Reproducible DJI OcuSync O2/O4 DroneID RF/PHY waveform, packet framing, and cryptographic session-key analysis toolkit built on raw HackRF IQ captures.',
+      details: [
+        'Documents OFDM symbol framing, frequency schedules, SM2-wrapped CRYP headers, and AES-128-CTR payload structure.',
+        'Provides reproducible packet inspection scripts and protocol evidence baselines from raw SDR captures.',
+      ],
+    },
+    {
+      slug: 'open-marking-platform',
+      repo: 'open-marking-platform',
+      category: 'edtech',
+      categoryLabel: 'EdTech & Full-Stack',
+      stars: 1,
+      lang: 'Python / React / .NET',
+      tags: ['Python 3.13', 'React 19', 'PostgreSQL', '.NET 10'],
+      url: 'https://github.com/luyii-code-1/open-marking-platform',
+      summary: 'End-to-end open-source exam & online paper-grading suite: visual A3 double-sided answer-sheet designer, scanner client, Passkey login, and score analytics.',
+      details: [
+        'Three-tier architecture: React 19 grading/admin console, desktop high-speed scanner client, and Python 3.13 + PostgreSQL backend.',
+        'Features visual answer-sheet layout locking, role-scoped grading queues, audit logs, and automated score scaling.',
+      ],
+    },
+    {
+      slug: 'intensive-listening',
+      repo: 'Intensive_Listening',
+      category: 'edtech',
+      categoryLabel: 'EdTech & Desktop',
+      stars: 1,
+      lang: 'C# / Avalonia',
+      tags: ['.NET 10', 'Avalonia', 'Windows & macOS', 'MCP'],
+      url: 'https://github.com/luyii-code-1/Intensive_Listening',
+      homepage: 'https://il.luyii.cn',
+      summary: 'Cross-platform desktop application (2 Resonance) for authoring and practicing sentence-by-sentence English listening lessons with MCP agent authoring and MDN fleet sync.',
+      details: [
+        'Combines waveform/subtitle timeline authoring, word-level cloze masking, bundled VLC/FFmpeg runtime, and MCP agent automation.',
+        'Includes an MDN organization server for WebSocket policy management and OTA lesson-pack distribution across classroom PCs.',
+      ],
+    },
+    {
+      slug: 'cg50-engdict',
+      repo: 'cg50-engdict',
+      category: 'systems',
+      categoryLabel: 'Bare-Metal Embedded',
+      stars: 0,
+      lang: 'Native C',
+      tags: ['CASIO fx-CG50', 'LZ4-lite', '2-bit Anti-Aliased Font'],
+      url: 'https://github.com/luyii-code-1/cg50-engdict',
+      summary: 'Native C English-Chinese & Pinyin reverse-lookup dictionary add-in (.g3a) for CASIO fx-CG50 calculators with 4-level RGB565 anti-aliased CJK/IPA typography.',
+      details: [
+        'Packs 30,000 bilingual entries, 50,094 Pinyin reverse indexes, and 4,305 14x14 CJK glyphs into 4.16 MB via zero-malloc LZ4-lite blocks.',
+        'Runs comfortably inside <25 KB static RAM on stock international or domestic firmware with light/dark UI themes.',
+      ],
+    },
+    {
+      slug: 'classisland-mcp-server',
+      repo: 'classisland-mcp-server',
+      category: 'agent',
+      categoryLabel: 'MCP & Agent Ecosystem',
+      stars: 0,
+      lang: 'Python / C#',
+      tags: ['MCP', 'JSON-RPC', 'ClassIsland 2', 'IPC'],
+      url: 'https://github.com/luyii-code-1/classisland-mcp-server',
+      summary: 'Dual-mode Model Context Protocol server and native in-process C# plugin for ClassIsland 2, exposing 23 timetable, profile, and live IPC tools to AI agents.',
+      details: [
+        'Ships both a zero-dependency Python 3.11+ stdio MCP server (with automatic .bak profile safety) and an in-process HTTP MCP plugin.',
+        'Lets LLM agents inspect live lesson state, resolve multi-week rotation schedules, and apply temporary class-plan overlays.',
+      ],
+    },
+    {
+      slug: 'lightweight-enrollment',
+      repo: 'lightweight-enrollment',
+      category: 'edtech',
+      categoryLabel: 'Campus Web Systems',
+      stars: 0,
+      lang: 'TypeScript',
+      tags: ['React', 'Fastify', 'PostgreSQL 17', 'Docker'],
+      url: 'https://github.com/luyii-code-1/lightweight-enrollment',
+      summary: 'Resource-frugal campus club enrollment platform tuned for 2 GB RAM servers, preventing overselling via 2-second batched PostgreSQL ACID queues without Redis.',
+      details: [
+        'Engineered for bursty school registration traffic within a strict 256 MB Node.js + 768 MB PostgreSQL memory envelope.',
+        'Includes TOTP-hardened admin console, CSV roster/course import, session rate-limiting, and single-active-cookie enforcement.',
+      ],
+    },
+    {
+      slug: 'uptimekuma-agent',
+      repo: 'UptimeKuma_Agent',
+      category: 'systems',
+      categoryLabel: 'DevOps & Telemetry',
+      stars: 3,
+      lang: 'Python',
+      tags: ['Uptime Kuma', 'systemd', 'NAT Push', 'CodeQL'],
+      url: 'https://github.com/luyii-code-1/UptimeKuma_Agent',
+      summary: 'Lightweight HTTPS Push telemetry daemon extending Uptime Kuma to monitor local systemd units, frpc tunnels, and shell health checks behind NAT firewalls.',
+      details: [
+        'Bridges local systemd & shell command assertions into Uptime Kuma HTTP Push endpoints without exposing inbound ports.',
+        'Built with threaded polling loops, proxy friendliness, and automated CodeQL + Pylint CI verification.',
+      ],
+    },
+  ];
+
+  function formatProjectMarkdown(p) {
+    const starStr = p.stars > 0 ? `  ${C.yellow}★ ${p.stars}${C.reset}` : '';
+    const lines = [
+      `${C.bold}${C.white}# ${p.repo}${C.reset}${starStr}  ${C.gray}[${p.categoryLabel}]${C.reset}`,
+      `${C.gray}stack  :${C.reset} ${C.green}${p.lang}${C.reset} ${C.gray}(${p.tags.join(' · ')})${C.reset}`,
+      `${C.gray}github :${C.reset} ${C.blue}${p.url}${C.reset}`,
+    ];
+    if (p.homepage) {
+      lines.push(`${C.gray}live   :${C.reset} ${C.sky}${p.homepage}${C.reset}`);
+    }
+    lines.push('');
+    lines.push(p.summary);
+    p.details.forEach(d => lines.push(`${C.purple}•${C.reset} ${d}`));
+    return lines.join('\r\n');
+  }
 
   // Virtual filesystem
   const FS = {
@@ -239,7 +575,7 @@
         `${C.red}export${C.reset} EDITOR=${C.sky}"nvim"${C.reset}`,
         `${C.red}export${C.reset} AI_HARNESS=${C.sky}"gemini:codex:deepseek-harness"${C.reset}`,
         `${C.red}alias${C.reset} py=${C.sky}"python3"${C.reset}`,
-        `${C.red}alias${C.reset} ship=${C.sky}"git push origin main"${C.reset}`,
+        `${C.red}alias${C.reset} repos=${C.sky}"projects"${C.reset}`,
       ].join('\r\n'),
     },
     '/home/luyii/about.md': {
@@ -249,9 +585,9 @@
         ``,
         `${C.red}const${C.reset} ${C.purple}profile${C.reset} = {`,
         `  handle:  ${C.sky}"{{ config.extra.handle }}"${C.reset},`,
-        `  craft:   ${C.sky}"Handcrafted Python · fast web & edge tooling"${C.reset},`,
+        `  craft:   ${C.sky}"Handcrafted Python & C · full-stack & edge systems"${C.reset},`,
         `  harness: [${C.sky}"Gemini"${C.reset}, ${C.sky}"Codex"${C.reset}, ${C.sky}"DeepSeek Harness"${C.reset}],`,
-        `  silicon: [${C.sky}"ESP32"${C.reset}, ${C.sky}"Raspberry Pi"${C.reset}],`,
+        `  domains: [${C.sky}"Drone RF/PHY"${C.reset}, ${C.sky}"MCP Agents"${C.reset}, ${C.sky}"EdTech"${C.reset}, ${C.sky}"Embedded"${C.reset}],`,
         `  ethos:   ${C.sky}"Ship small, sharp things that actually work."${C.reset},`,
         `};`,
       ].join('\r\n'),
@@ -263,7 +599,7 @@
         `email   : ${C.sky}{{ config.extra.email }}${C.reset}`,
         `github  : ${C.blue}{{ config.extra.github }}${C.reset}`,
         `web     : ${C.blue}{{ config.base_url }}${C.reset}`,
-        `status  : ${C.purple}Open to talking shop about dev tools, OSS & hardware.${C.reset}`,
+        `status  : ${C.purple}Open to talking shop about dev tools, RF, OSS & hardware.${C.reset}`,
       ].join('\r\n'),
     },
     '/home/luyii/stack': {
@@ -274,42 +610,175 @@
       type: 'file',
       content: [
         `${C.purple}# AI Harness Workflow${C.reset}`,
-        `• ${C.white}Gemini${C.reset}            — architecture, long-context reasoning & system design`,
-        `• ${C.white}Codex${C.reset}             — autonomous repo surgery, diffs & verification loops`,
-        `• ${C.white}DeepSeek Harness${C.reset}  — high-velocity codegen, agent harnesses & iteration`,
+        `• ${C.white}Gemini${C.reset}            — architecture, long-context synthesis & multimodal specs`,
+        `• ${C.white}Codex${C.reset}             — autonomous repo execution, cross-machine MCP & verification`,
+        `• ${C.white}DeepSeek Harness${C.reset}  — custom agent loops, plugin tooling & high-speed iteration`,
       ].join('\r\n'),
     },
     '/home/luyii/stack/craft.md': {
       type: 'file',
       content: [
         `${C.green}# Software Craft${C.reset}`,
-        `• ${C.white}Handcrafted${C.reset} : Python (CLIs, automation, scrapers, glue & services)`,
-        `• ${C.white}Web Stack${C.reset}   : HTML5, JavaScript, Node.js, Vue`,
+        `• ${C.white}Handcrafted${C.reset} : Python 3.13, Native C, C# (.NET 10 / Avalonia)`,
+        `• ${C.white}Web & Data${C.reset}  : TypeScript, React 19, Vue, Fastify, PostgreSQL`,
       ].join('\r\n'),
     },
     '/home/luyii/stack/silicon.md': {
       type: 'file',
       content: [
-        `${C.orange}# Silicon & Physical Computing${C.reset}`,
-        `• ${C.white}ESP32${C.reset}         — wireless microcontrollers, sensors & desk gadgets`,
-        `• ${C.white}Raspberry Pi${C.reset}  — home lab nodes, daemons & Linux tinkering`,
+        `${C.orange}# RF, Silicon & Physical Computing${C.reset}`,
+        `• ${C.white}HackRF & Wi-Fi${C.reset} — OcuSync PHY IQ analysis & ASTM F3411 OpenDroneID receivers`,
+        `• ${C.white}Raspberry Pi${C.reset}   — passive RF sensor stations, Linux daemons & home-lab nodes`,
+        `• ${C.white}ESP32 & SH4A${C.reset}   — microcontrollers & bare-metal CASIO fx-CG50 (.g3a) add-ins`,
       ].join('\r\n'),
     },
     '/home/luyii/projects': {
       type: 'dir',
-      children: ['README.md'],
+      children: ['README.md', ...PROJECTS.map(p => `${p.slug}.md`)],
     },
     '/home/luyii/projects/README.md': {
       type: 'file',
       content: [
-        `${C.blue}# Projects & Experiments${C.reset}`,
-        `I build lightweight developer utilities, Python scripts, web apps,`,
-        `and ESP32 hardware hacks. Browse active repositories via ${C.green}github${C.reset}`,
-        `or visit ${C.sky}{{ config.extra.github }}${C.reset}.`,
+        `${C.blue}# Selected Open-Source Repositories (${PROJECTS.length})${C.reset}`,
+        `Run ${C.green}projects${C.reset} for a formatted table, ${C.green}show <slug>${C.reset} to inspect,`,
+        `or ${C.green}gui${C.reset} to open the interactive ${C.purple}~/projects${C.reset} visual tab.`,
       ].join('\r\n'),
     },
   };
 
+  PROJECTS.forEach(p => {
+    FS[`/home/luyii/projects/${p.slug}.md`] = {
+      type: 'file',
+      content: formatProjectMarkdown(p),
+    };
+  });
+
+  // ── Build Visual Projects Cards & Tabs ──
+  const paneTty = document.getElementById('pane-tty');
+  const paneProjects = document.getElementById('pane-projects');
+  const tabTty = document.getElementById('tab-tty');
+  const tabProjects = document.getElementById('tab-projects');
+  const gridEl = document.getElementById('projects-grid');
+  const filterGroup = document.getElementById('filter-group');
+  document.getElementById('proj-count').textContent = String(PROJECTS.length);
+
+  let activeTab = 'tty';
+  let activeFilter = 'all';
+
+  function renderCards() {
+    gridEl.innerHTML = '';
+    const list = activeFilter === 'all'
+      ? PROJECTS
+      : PROJECTS.filter(p => p.category === activeFilter);
+
+    list.forEach(p => {
+      const card = document.createElement('article');
+      card.className = 'proj-card';
+
+      const top = document.createElement('div');
+      const head = document.createElement('div');
+      head.className = 'proj-head';
+
+      const titleWrap = document.createElement('div');
+      const cat = document.createElement('div');
+      cat.className = 'proj-cat';
+      cat.dataset.cat = p.category;
+      cat.textContent = p.categoryLabel;
+
+      const titleLink = document.createElement('a');
+      titleLink.className = 'proj-title';
+      titleLink.href = p.url;
+      titleLink.target = '_blank';
+      titleLink.rel = 'noopener';
+      titleLink.textContent = p.repo;
+
+      titleWrap.appendChild(cat);
+      titleWrap.appendChild(titleLink);
+
+      const badges = document.createElement('div');
+      badges.className = 'proj-badges';
+      if (p.stars > 0) {
+        const st = document.createElement('span');
+        st.className = 'star-pill';
+        st.textContent = `★ ${p.stars}`;
+        badges.appendChild(st);
+      }
+      const lg = document.createElement('span');
+      lg.className = 'lang-pill';
+      lg.textContent = p.lang;
+      badges.appendChild(lg);
+
+      head.appendChild(titleWrap);
+      head.appendChild(badges);
+
+      const sum = document.createElement('p');
+      sum.className = 'proj-summary';
+      sum.style.marginTop = '8px';
+      sum.textContent = p.summary;
+
+      top.appendChild(head);
+      top.appendChild(sum);
+
+      const foot = document.createElement('div');
+      foot.className = 'proj-foot';
+
+      const tagsWrap = document.createElement('div');
+      tagsWrap.className = 'proj-tags';
+      p.tags.forEach(t => {
+        const sp = document.createElement('span');
+        sp.className = 'mini-tag';
+        sp.textContent = t;
+        tagsWrap.appendChild(sp);
+      });
+
+      const actions = document.createElement('div');
+      actions.className = 'proj-actions';
+
+      const inspectBtn = document.createElement('button');
+      inspectBtn.type = 'button';
+      inspectBtn.className = 'act-btn tty-btn';
+      inspectBtn.textContent = '>_ inspect';
+      inspectBtn.addEventListener('click', () => inspectInTerminal(p.slug));
+      actions.appendChild(inspectBtn);
+
+      if (p.homepage) {
+        const liveA = document.createElement('a');
+        liveA.className = 'act-link';
+        liveA.href = p.homepage;
+        liveA.target = '_blank';
+        liveA.rel = 'noopener';
+        liveA.textContent = 'Site ↗';
+        actions.appendChild(liveA);
+      }
+
+      const ghA = document.createElement('a');
+      ghA.className = 'act-link';
+      ghA.href = p.url;
+      ghA.target = '_blank';
+      ghA.rel = 'noopener';
+      ghA.textContent = 'GitHub ↗';
+      actions.appendChild(ghA);
+
+      foot.appendChild(tagsWrap);
+      foot.appendChild(actions);
+
+      card.appendChild(top);
+      card.appendChild(foot);
+      gridEl.appendChild(card);
+    });
+  }
+
+  filterGroup.addEventListener('click', e => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    activeFilter = btn.dataset.filter;
+    filterGroup.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+    renderCards();
+  });
+
+  renderCards();
+
+  // ── xterm.js Setup ──
   let cwd = '/home/luyii';
   let line = '';
   let cursor = 0;
@@ -343,7 +812,6 @@
   const fitAddon = new FitAddon.FitAddon();
   term.loadAddon(fitAddon);
 
-  const wrapEl = document.getElementById('terminal-wrap');
   const hostEl = document.getElementById('terminal-container');
   const titleEl = document.getElementById('term-title');
   const profileStrip = document.getElementById('profile-strip');
@@ -355,14 +823,52 @@
   }
 
   function updateTitle() {
-    titleEl.textContent = `luyii@edge: ${formatPath(cwd)} — zsh — ${term.cols}×${term.rows}`;
+    if (activeTab === 'projects') {
+      titleEl.textContent = `luyii@edge: ~/projects (${PROJECTS.length} repos)`;
+    } else {
+      titleEl.textContent = `luyii@edge: ${formatPath(cwd)} — ${term.cols}×${term.rows}`;
+    }
   }
 
   function updateFit() {
-    if (!hostEl.clientWidth || !hostEl.clientHeight) return;
+    if (activeTab !== 'tty' || !hostEl.clientWidth || !hostEl.clientHeight) return;
     fitAddon.fit();
     updateTitle();
     term.scrollToBottom();
+  }
+
+  function switchTab(next) {
+    activeTab = next;
+    const isTty = next === 'tty';
+    paneTty.classList.toggle('hidden', !isTty);
+    paneProjects.classList.toggle('hidden', isTty);
+    tabTty.classList.toggle('active', isTty);
+    tabProjects.classList.toggle('active', !isTty);
+    tabTty.setAttribute('aria-selected', String(isTty));
+    tabProjects.setAttribute('aria-selected', String(!isTty));
+    updateTitle();
+    if (isTty) {
+      requestAnimationFrame(() => {
+        updateFit();
+        term.focus();
+      });
+    }
+  }
+
+  tabTty.addEventListener('click', () => switchTab('tty'));
+  tabProjects.addEventListener('click', () => switchTab('projects'));
+
+  function inspectInTerminal(slug) {
+    switchTab('tty');
+    requestAnimationFrame(() => {
+      const cmd = `show ${slug}`;
+      term.write('\r\x1b[2K' + promptText() + cmd + '\r\n');
+      line = '';
+      cursor = 0;
+      runCommand(cmd);
+      writePrompt();
+      term.focus();
+    });
   }
 
   updateFit();
@@ -378,8 +884,7 @@
     });
   }
 
-  // Keep cursor focused when clicking anywhere in the terminal viewport area
-  wrapEl.addEventListener('click', () => {
+  paneTty.addEventListener('click', () => {
     if (!term.hasSelection() && !String(window.getSelection?.() || '')) {
       term.focus();
     }
@@ -389,7 +894,7 @@
     profileStrip.classList.toggle('collapsed');
     requestAnimationFrame(() => {
       updateFit();
-      term.focus();
+      if (activeTab === 'tty') term.focus();
     });
   });
 
@@ -458,26 +963,84 @@
     return m > 0 ? `${m}m ${s}s` : `${s}s`;
   }
 
+  function findProject(query) {
+    if (!query) return null;
+    const q = query.toLowerCase().replace(/\.md$/, '');
+    return PROJECTS.find(p =>
+      p.slug === q ||
+      p.repo.toLowerCase() === q ||
+      p.slug.includes(q) ||
+      p.repo.toLowerCase().includes(q)
+    );
+  }
+
   const CMDS = {
     help() {
-      writeln(`${C.gray}Built-in shell commands:${C.reset}`);
-      writeln(`  ${C.green}whoami${C.reset}              operator summary`);
-      writeln(`  ${C.green}ls${C.reset} [-la] [path]     list directory contents`);
-      writeln(`  ${C.green}tree${C.reset} [dir]          display directory tree`);
-      writeln(`  ${C.green}cd${C.reset} [dir]            change working directory`);
-      writeln(`  ${C.green}pwd${C.reset}                 print working directory`);
-      writeln(`  ${C.green}cat${C.reset} <file...>       print file contents`);
-      writeln(`  ${C.green}grep${C.reset} <pat> [file]   search text across virtual files`);
-      writeln(`  ${C.green}neofetch${C.reset}            system & harness overview`);
-      writeln(`  ${C.green}gemini${C.reset} | ${C.green}codex${C.reset} | ${C.green}deepseek${C.reset}  inspect active AI harness`);
-      writeln(`  ${C.green}github${C.reset}              open GitHub profile in a new tab`);
-      writeln(`  ${C.green}echo${C.reset} | ${C.green}date${C.reset} | ${C.green}uname${C.reset} | ${C.green}uptime${C.reset} | ${C.green}id${C.reset} | ${C.green}history${C.reset} | ${C.green}clear${C.reset}`);
+      writeln(`${C.gray}Built-in shell & portfolio commands:${C.reset}`);
+      writeln(`  ${C.green}projects${C.reset} [cat]      list curated open-source repositories`);
+      writeln(`  ${C.green}show${C.reset} <repo>         inspect detailed specs for a project`);
+      writeln(`  ${C.green}open${C.reset} <repo>         open a repository (or live site) in browser`);
+      writeln(`  ${C.green}gui${C.reset}                 switch to the visual ${C.purple}~/projects${C.reset} cards tab`);
+      writeln(`  ${C.green}whoami${C.reset} | ${C.green}neofetch${C.reset}   operator & AI harness overview`);
+      writeln(`  ${C.green}ls${C.reset} [-la] | ${C.green}tree${C.reset} | ${C.green}cd${C.reset} | ${C.green}pwd${C.reset} | ${C.green}cat${C.reset} | ${C.green}grep${C.reset}`);
+      writeln(`  ${C.green}gemini${C.reset} | ${C.green}codex${C.reset} | ${C.green}deepseek${C.reset} | ${C.green}github${C.reset} | ${C.green}clear${C.reset}`);
+    },
+    projects(args) {
+      const filter = (args[0] || '').toLowerCase();
+      const list = filter
+        ? PROJECTS.filter(p => p.category === filter || p.lang.toLowerCase().includes(filter))
+        : PROJECTS;
+      if (!list.length) {
+        writeln(`${C.gray}No projects matched "${filter}". Categories: rf, edtech, agent, systems.${C.reset}`);
+        return;
+      }
+      writeln(`${C.bold}${C.white}Selected Open-Source Repositories (${list.length}/${PROJECTS.length})${C.reset}`);
+      writeln(`${C.gray}────────────────────────────────────────────────────────────────────────${C.reset}`);
+      list.forEach(p => {
+        const slugPad = p.slug.padEnd(23);
+        const star = p.stars > 0 ? `${C.yellow}★${String(p.stars).padEnd(3)}${C.reset}` : `${C.gray}oss ${C.reset}`;
+        writeln(`  ${C.green}${slugPad}${C.reset} ${star} ${C.purple}[${p.lang}]${C.reset}`);
+        writeln(`    ${C.gray}${p.summary.slice(0, 88)}${p.summary.length > 88 ? '…' : ''}${C.reset}`);
+      });
+      writeln(`${C.gray}Tip: run ${C.green}show <slug>${C.gray}, ${C.green}open <slug>${C.gray}, or ${C.green}gui${C.gray} for visual cards.${C.reset}`);
+    },
+    show(args) {
+      if (!args.length) {
+        writeln(`${C.red}show:${C.reset} usage: show <slug>  (e.g. ${C.green}show light-rid-scanner${C.reset})`);
+        return;
+      }
+      const p = findProject(args[0]);
+      if (!p) {
+        writeln(`${C.red}show:${C.reset} unknown repository "${args[0]}" (run ${C.green}projects${C.reset})`);
+        return;
+      }
+      writeln(formatProjectMarkdown(p));
+    },
+    open(args) {
+      if (!args.length) {
+        writeln(`${C.red}open:${C.reset} usage: open <slug> [--live]`);
+        return;
+      }
+      const wantLive = args.includes('--live');
+      const key = args.find(a => !a.startsWith('-'));
+      const p = findProject(key);
+      if (!p) {
+        writeln(`${C.red}open:${C.reset} unknown repository "${key}" (run ${C.green}projects${C.reset})`);
+        return;
+      }
+      const dest = (wantLive && p.homepage) ? p.homepage : p.url;
+      writeln(`${C.gray}Opening ${dest} ...${C.reset}`);
+      window.open(dest, '_blank', 'noopener');
+    },
+    gui() {
+      writeln(`${C.gray}Switching to ~/projects visual view...${C.reset}`);
+      switchTab('projects');
     },
     whoami() {
       writeln(`${C.white}luyii${C.reset} (${C.green}{{ config.extra.handle }}${C.reset}) — Vibe Engineer & open-source builder`);
     },
     id() {
-      writeln('uid=1000(luyii) gid=1000(wheel) groups=1000(wheel),42(opensource),88(silicon)');
+      writeln('uid=1000(luyii) gid=1000(wheel) groups=1000(wheel),42(opensource),73(rf),88(silicon)');
     },
     pwd() {
       writeln(cwd);
@@ -555,7 +1118,7 @@
     },
     cat(args) {
       if (!args.length) {
-        writeln(`${C.red}cat:${C.reset} missing file operand (try ${C.green}cat about.md${C.reset} or ${C.green}cat stack/harness.md${C.reset})`);
+        writeln(`${C.red}cat:${C.reset} missing file operand (try ${C.green}cat about.md${C.reset} or ${C.green}show light-rid-scanner${C.reset})`);
         return;
       }
       args.forEach(raw => {
@@ -619,21 +1182,21 @@
       writeln(`${C.green}   ▐▛▀▀▘▐▛▀▘${C.reset}     ${C.gray}─────────────────────────${C.reset}`);
       writeln(`${C.green}   ▐▙▄▄▖▐▙▄▄▖${C.reset}    ${C.gray}os${C.reset}       ${C.sky}VibeOS // Cloudflare Edge${C.reset}`);
       writeln(`${C.green}   ▀▀▀▀▘▀▀▀▀▘${C.reset}    ${C.gray}kernel${C.reset}   ${C.sky}xterm.js 5.5.0-tty (${term.cols}×${term.rows})${C.reset}`);
-      writeln(`                 ${C.gray}shell${C.reset}    ${C.sky}zsh 5.9${C.reset}`);
+      writeln(`                 ${C.gray}repos${C.reset}    ${C.sky}${PROJECTS.length} curated open-source projects${C.reset}`);
       writeln(`                 ${C.gray}harness${C.reset}  ${C.purple}Gemini · Codex · DeepSeek Harness${C.reset}`);
-      writeln(`                 ${C.gray}craft${C.reset}    ${C.green}Python (handcrafted)${C.reset} ${C.gray}+ JS/Node/Vue${C.reset}`);
-      writeln(`                 ${C.gray}silicon${C.reset}  ${C.orange}ESP32 · Raspberry Pi${C.reset}`);
+      writeln(`                 ${C.gray}craft${C.reset}    ${C.green}Python · Native C · C#/.NET 10 · TS${C.reset}`);
+      writeln(`                 ${C.gray}silicon${C.reset}  ${C.orange}ESP32 · Raspberry Pi · HackRF SDR${C.reset}`);
       writeln(`                 ${C.gray}uptime${C.reset}   ${C.sky}${formatUptime()}${C.reset}`);
       writeln(`                 ${C.red}███${C.orange}███${C.yellow}███${C.green}███${C.blue}███${C.purple}███${C.reset}`);
     },
     gemini() {
-      writeln(`${C.purple}Gemini${C.reset} — architecture, deep reasoning & multimodal exploration.`);
+      writeln(`${C.purple}Gemini${C.reset} — architecture, long-context synthesis & multimodal workflows.`);
     },
     codex() {
-      writeln(`${C.purple}Codex${C.reset} — autonomous codebase execution, clean diffs & verification.`);
+      writeln(`${C.purple}Codex${C.reset} — autonomous codebase surgery, cross-device MCP & verification.`);
     },
     deepseek() {
-      writeln(`${C.purple}DeepSeek Harness${C.reset} — high-throughput code generation & custom agent loops.`);
+      writeln(`${C.purple}DeepSeek Harness${C.reset} — custom agent loops, plugin extensions & fast iteration.`);
     },
     github() {
       writeln(`${C.gray}Opening {{ config.extra.github }} ...${C.reset}`);
@@ -682,6 +1245,7 @@
   };
   CMDS.fastfetch = CMDS.neofetch;
   CMDS.nvim = CMDS.vim;
+  CMDS.repos = CMDS.projects;
   CMDS.ll = args => CMDS.ls(['-la', ...args]);
 
   function runSingle(raw) {
@@ -691,7 +1255,7 @@
     if (CMDS[cmd]) {
       CMDS[cmd](args);
     } else {
-      writeln(`${C.red}zsh:${C.reset} command not found: ${C.sky}${cmd}${C.reset}  ${C.gray}(try ${C.green}help${C.gray})${C.reset}`);
+      writeln(`${C.red}zsh:${C.reset} command not found: ${C.sky}${cmd}${C.reset}  ${C.gray}(try ${C.green}help${C.gray} or ${C.green}projects${C.gray})${C.reset}`);
     }
   }
 
@@ -724,7 +1288,25 @@
       }
       return;
     }
+
+    const headCmd = parts[0];
     const token = parts[parts.length - 1];
+    if (headCmd === 'show' || headCmd === 'open') {
+      const matches = PROJECTS.map(p => p.slug).filter(s => s.startsWith(token.toLowerCase()));
+      if (matches.length === 1) {
+        const suffix = matches[0].slice(token.length);
+        line = line.slice(0, cursor) + suffix + line.slice(cursor);
+        cursor += suffix.length;
+        redrawLine();
+      } else if (matches.length > 1) {
+        writeln('');
+        writeln(matches.join('  '));
+        writePrompt();
+        term.write(line);
+      }
+      return;
+    }
+
     const slashIdx = token.lastIndexOf('/');
     const dirPart = slashIdx >= 0 ? token.slice(0, slashIdx) || '/' : '.';
     const filePrefix = slashIdx >= 0 ? token.slice(slashIdx + 1) : token;
@@ -822,7 +1404,7 @@
         line = line.slice(cursor);
         cursor = 0;
         redrawLine();
-      } else if (ch === '\x17') { // Ctrl+W delete previous word
+      } else if (ch === '\x17') {
         const before = line.slice(0, cursor).replace(/\S+\s*$/, '');
         line = before + line.slice(cursor);
         cursor = before.length;
@@ -844,7 +1426,7 @@
   // Boot banner
   writeln(FS['/home/luyii/about.md'].content);
   writeln('');
-  writeln(`${C.gray}Hint: run ${C.green}help${C.gray}, ${C.green}tree${C.gray}, ${C.green}neofetch${C.gray}, or ${C.green}cat stack/harness.md${C.gray} · ${C.green}Tab${C.gray} completes · ${C.green}Ctrl+L${C.gray} clears.${C.reset}`);
+  writeln(`${C.gray}Hint: run ${C.green}projects${C.gray}, ${C.green}show <slug>${C.gray}, ${C.green}gui${C.gray} (or click ${C.purple}~/projects${C.gray} above) · ${C.green}Tab${C.gray} completes.${C.reset}`);
   writeln('');
   writePrompt();
   term.focus();
