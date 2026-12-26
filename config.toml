@@ -1,9 +1,11 @@
 base_url = "https://luyii.pages.dev"
 title = "luyii"
-description = "Developer. Building tools, scripts, and exploring different tech directions."
+description = "Vibe Engineer & open-source builder. Crafting Python tools, web utilities, and ESP32 hardware with Gemini, Codex & DeepSeek Harness."
 compile_sass = false
 build_search_index = false
 
 [extra]
 author = "luyii"
+handle = "luyii-code-1"
 email = "root@luyii.cn"
+github = "https://github.com/luyii-code-1"
