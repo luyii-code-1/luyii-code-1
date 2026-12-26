@@ -6,9 +6,11 @@
 <meta name="color-scheme" content="dark only">
 <meta name="theme-color" content="#0d1117">
 <title>{{ config.title }}</title>
+<meta name="description" content="{{ config.description }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.min.css">
 <style>
   :root { color-scheme: dark only; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -18,7 +20,8 @@
     color: #c9d1d9;
     font-family: "JetBrains Mono","Fira Code","Cascadia Code",Consolas,monospace;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    min-height: 100vh; padding: 2rem;
+    min-height: 100vh; padding: 1.5rem;
+    overflow: hidden;
   }
 
   .glow-orb {
@@ -28,68 +31,71 @@
     pointer-events: none; z-index: 0;
     animation: orb-pulse 6s ease-in-out infinite;
   }
-  @keyframes orb-pulse { 0%,100% { opacity: 0.5; transform: translateX(-50%) scale(1); } 50% { opacity: 1; transform: translateX(-50%) scale(1.15); } }
+  @keyframes orb-pulse {
+    0%,100% { opacity: 0.5; transform: translateX(-50%) scale(1); }
+    50% { opacity: 1; transform: translateX(-50%) scale(1.15); }
+  }
 
-  /* ── Terminal ── */
+  /* ── Terminal Window (fixed height) ── */
   .terminal {
-    max-width: 860px; width: 100%;
+    max-width: 880px; width: 100%;
+    height: min(680px, 86vh);
+    display: flex; flex-direction: column;
     background: #161b22; border: 1px solid #30363d; border-radius: 10px;
     overflow: hidden; position: relative; z-index: 1;
     box-shadow: 0 0 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(210,168,255,0.05);
   }
   .terminal-bar {
+    flex: 0 0 auto;
     display: flex; align-items: center; gap: 8px;
-    padding: 12px 18px;
+    padding: 11px 16px;
     background: #21262d; border-bottom: 1px solid #30363d;
+    user-select: none;
   }
   .terminal-bar .dot { width: 13px; height: 13px; border-radius: 50%; cursor: default; }
   .td-r { background: #ff5f56; cursor: pointer !important; }
   .td-r:hover { background: #ff3b30; }
-  .td-y { background: #494949; } /* greyed out */
+  .td-y { background: #ffbd2e; cursor: pointer !important; }
+  .td-y:hover { background: #e0a820; }
   .td-g { background: #27c93f; cursor: pointer !important; }
   .td-g:hover { background: #33d94b; }
   .terminal-bar .ttl {
     flex: 1; text-align: center;
-    color: #6e7681; font-size: 0.8rem; margin-right: 39px;
+    color: #8b949e; font-size: 0.8rem; margin-right: 42px;
   }
 
-  .terminal-body { padding: 24px 24px 0; max-height: 560px; overflow-y: auto; }
-
-  /* ── Intro output ── */
-  .output .comment { color: #6e7681; }
-  .output .keyword { color: #ff7b72; }
-  .output .string { color: #a5d6ff; }
-  .output .func { color: #d2a8ff; }
-  .output .py-hl { color: #7ee787; }
-
-  h1 { font-size: 1.3rem; font-weight: 600; color: #f0f6fc; margin-bottom: 0.7rem; }
-  .block { margin: 0 0 0.5rem; font-size: 0.92rem; line-height: 1.6; color: #8b949e; }
-
-  /* ── Columns ── */
-  .cols { display: flex; gap: 12px; margin: 0.5rem 0 0.8rem; flex-wrap: wrap; }
+  /* ── Profile & Badges Strip ── */
+  .profile-strip {
+    flex: 0 0 auto;
+    padding: 14px 20px 12px;
+    background: #12171e;
+    border-bottom: 1px solid #21262d;
+  }
+  .profile-strip.collapsed { display: none; }
+  .cols { display: flex; gap: 10px; flex-wrap: wrap; }
   .col {
-    flex: 1; min-width: 160px;
+    flex: 1; min-width: 170px;
     background: #0d1117; border: 1px solid #21262d; border-radius: 8px;
-    padding: 12px 14px;
+    padding: 10px 12px;
   }
   .col-title {
-    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
-    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #21262d;
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #21262d;
   }
-  .col-ai  { border-color: rgba(210,168,255,0.15); }
+  .col-ai { border-color: rgba(210,168,255,0.18); }
   .col-ai .col-title { color: #d2a8ff; }
-  .col-py  { border-color: rgba(126,231,135,0.15); }
+  .col-py { border-color: rgba(126,231,135,0.18); }
   .col-py .col-title { color: #7ee787; }
-  .col-hw  { border-color: rgba(255,165,0,0.12); }
+  .col-hw { border-color: rgba(255,165,0,0.16); }
   .col-hw .col-title { color: #ffa657; }
 
   .tag {
-    display: inline-block; padding: 3px 8px; border-radius: 4px;
-    font-size: 0.78rem; margin: 3px 4px 3px 0;
+    display: inline-block; padding: 2px 7px; border-radius: 4px;
+    font-size: 0.75rem; margin: 2px 4px 2px 0;
   }
   .tag.ai {
     background: linear-gradient(135deg,rgba(255,107,107,0.12),rgba(255,165,0,0.12),rgba(255,235,59,0.12),rgba(126,231,135,0.12),rgba(88,166,255,0.12),rgba(210,168,255,0.12));
-    border: 1px solid rgba(210,168,255,0.2);
+    border: 1px solid rgba(210,168,255,0.22);
   }
   .tag.ai span {
     background: linear-gradient(90deg,#ff6b6b,#ffa500,#ffeb3b,#7ee787,#58a6ff,#d2a8ff);
@@ -100,35 +106,37 @@
   }
   @keyframes rainbow { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
   .tag.py { color: #7ee787; background: rgba(126,231,135,0.1); border: 1px solid rgba(126,231,135,0.25); }
-  .tag.hw { color: #ffa657; background: rgba(255,165,0,0.08); border: 1px solid rgba(255,165,0,0.15); }
+  .tag.hw { color: #ffa657; background: rgba(255,165,0,0.08); border: 1px solid rgba(255,165,0,0.18); }
 
-  /* ── Help bar ── */
-  .help-bar {
-    display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; font-size: 0.73rem;
-    color: #484f58; line-height: 1.5;
+  /* ── xterm.js Viewport ── */
+  .xterm-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 12px 14px 10px;
+    background: #161b22;
+    overflow: hidden;
   }
-  .help-bar .key { color: #7ee787; }
-  .help-bar .sep { color: #21262d; }
+  .xterm { height: 100%; }
+  .xterm-viewport::-webkit-scrollbar { width: 8px; }
+  .xterm-viewport::-webkit-scrollbar-track { background: #161b22; }
+  .xterm-viewport::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+  .xterm-viewport::-webkit-scrollbar-thumb:hover { background: #484f58; }
 
-  /* ── Prompt line ── */
-  .prompt-line {
-    display: flex; align-items: center; gap: 8px;
-    padding: 12px 24px 10px; border-top: 1px solid #21262d;
-    font-size: 0.92rem; margin-top: 6px;
+  footer {
+    margin-top: 1rem; color: #484f58; font-size: 0.76rem;
+    position: relative; z-index: 1;
   }
-  .prompt-line .path { color: #58a6ff; white-space: nowrap; }
-  .prompt-line .pmark { color: #7ee787; }
-  #cmd-input {
-    flex: 1; background: transparent; border: none; outline: none;
-    color: #c9d1d9; font-family: inherit; font-size: 0.92rem; caret-color: #d2a8ff;
-  }
-  #cmd-input::placeholder { color: #30363d; }
-
-  footer { margin-top: 1.5rem; color: #21262d; font-size: 0.78rem; position: relative; z-index: 1; }
 
   .scanlines {
     pointer-events: none; position: fixed; inset: 0; z-index: 99;
     background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 0.6rem; }
+    .terminal { height: 92vh; }
+    .profile-strip { padding: 10px 12px; }
+    .col { min-width: 100%; }
   }
 </style>
 </head>
@@ -140,34 +148,22 @@
 <div class="terminal">
   <div class="terminal-bar">
     <span class="dot td-r" title="Close page" onclick="window.close()||(window.location='about:blank')"></span>
-    <span class="dot td-y" title="—"></span>
+    <span class="dot td-y" title="Toggle badges" id="toggle-badges"></span>
     <span class="dot td-g" title="Toggle fullscreen" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()"></span>
-    <span class="ttl">luyii — zsh — 80×24</span>
+    <span class="ttl" id="term-title">luyii — zsh — 80×24</span>
   </div>
 
-  <div class="terminal-body" id="log">
-    <div class="output">
-      <h1><span class="comment">##</span> Hi There 👋</h1>
-      <p class="block"><span class="keyword">const</span> <span class="func">about</span> = {</p>
-      <p class="block">&nbsp;&nbsp;name: <span class="string">"luyii"</span>,</p>
-      <p class="block">&nbsp;&nbsp;aka: <span class="string">"luyii-code-1"</span>,</p>
-      <p class="block">&nbsp;&nbsp;role: <span class="string">"Vibe Engineer"</span>,</p>
-      <p class="block">&nbsp;&nbsp;passion: <span class="string">"open-source"</span>,</p>
-      <p class="block">};</p>
-    </div>
-
-    <p class="block"><span class="comment">## stack</span></p>
+  <div class="profile-strip" id="profile-strip">
     <div class="cols">
       <div class="col col-ai">
         <div class="col-title">🌈 Vibe Stack</div>
+        <span class="tag ai"><span>Gemini</span></span>
+        <span class="tag ai"><span>Codex</span></span>
+        <span class="tag ai"><span>DeepSeek Harness</span></span>
         <span class="tag ai"><span>HTML5</span></span>
         <span class="tag ai"><span>JavaScript</span></span>
         <span class="tag ai"><span>Node.js</span></span>
         <span class="tag ai"><span>Vue</span></span>
-        <span class="tag ai"><span>Claude Code</span></span>
-        <span class="tag ai"><span>CodeX</span></span>
-        <span class="tag ai"><span>DeepSeek</span></span>
-        <span class="tag ai"><span>GPT 5.5</span></span>
       </div>
       <div class="col col-py">
         <div class="col-title">✍️ Hand-written</div>
@@ -179,99 +175,418 @@
         <span class="tag hw">Raspberry Pi</span>
       </div>
     </div>
-
-    <div class="help-bar">
-      <span class="key">whoami</span><span class="sep">|</span>
-      <span class="key">ls</span><span class="sep">|</span>
-      <span class="key">neofetch</span><span class="sep">|</span>
-      <span class="key">cat</span><span class="sep">|</span>
-      <span class="key">echo</span><span class="sep">|</span>
-      <span class="key">date</span><span class="sep">|</span>
-      <span class="key">claude</span><span class="sep">|</span>
-      <span class="key">codex</span><span class="sep">|</span>
-      <span class="key">clear</span><span class="sep">|</span>
-      <span class="key">help</span>
-    </div>
   </div>
 
-  <div class="prompt-line">
-    <span class="path">~/luyii</span>
-    <span class="pmark">❯</span>
-    <input type="text" id="cmd-input" placeholder="type a command..." autofocus autocomplete="off" spellcheck="false">
-  </div>
+  <div class="xterm-wrap" id="terminal-container"></div>
 </div>
 
 <footer># EOF — &copy; {{ now() | date(format="%Y") }} luyii</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.min.js"></script>
 <script>
-const log = document.getElementById('log');
-const input = document.getElementById('cmd-input');
+(() => {
+  const C = {
+    reset: '\x1b[0m',
+    bold: '\x1b[1m',
+    dim: '\x1b[2m',
+    red: '\x1b[38;2;255;123;114m',
+    green: '\x1b[38;2;126;231;135m',
+    blue: '\x1b[38;2;88;166;255m',
+    sky: '\x1b[38;2;165;214;255m',
+    purple: '\x1b[38;2;210;168;255m',
+    orange: '\x1b[38;2;255;166;87m',
+    gray: '\x1b[38;2;110;118;129m',
+    white: '\x1b[38;2;240;246;252m',
+  };
 
-function writeLine(html) {
-  const p = document.createElement('p');
-  p.className = 'block';
-  p.innerHTML = html;
-  log.appendChild(p);
-  log.scrollTop = log.scrollHeight;
-}
+  // Virtual filesystem
+  const FS = {
+    '/home/luyii': { type: 'dir', children: ['about.md', 'contact.txt', 'stack', 'projects'] },
+    '/home/luyii/about.md': {
+      type: 'file',
+      content: [
+        `${C.gray}##${C.reset} ${C.bold}${C.white}Hi There 👋${C.reset}`,
+        `${C.red}const${C.reset} ${C.purple}about${C.reset} = {`,
+        `  name: ${C.sky}"luyii"${C.reset},`,
+        `  aka: ${C.sky}"luyii-code-1"${C.reset},`,
+        `  role: ${C.sky}"Vibe Engineer"${C.reset},`,
+        `  stack: ${C.sky}"Gemini + Codex + DeepSeek Harness"${C.reset},`,
+        `  passion: ${C.sky}"open-source"${C.reset},`,
+        `};`,
+      ].join('\r\n'),
+    },
+    '/home/luyii/contact.txt': {
+      type: 'file',
+      content: [
+        `email : ${C.sky}{{ config.extra.email }}${C.reset}`,
+        `web   : ${C.blue}{{ config.base_url }}${C.reset}`,
+        `handle: ${C.green}luyii-code-1${C.reset}`,
+      ].join('\r\n'),
+    },
+    '/home/luyii/stack': { type: 'dir', children: ['ai.txt', 'handwritten.txt', 'hardware.txt'] },
+    '/home/luyii/stack/ai.txt': {
+      type: 'file',
+      content: `${C.purple}Vibe Stack:${C.reset} Gemini, Codex, DeepSeek Harness, HTML5, JavaScript, Node.js, Vue`,
+    },
+    '/home/luyii/stack/handwritten.txt': {
+      type: 'file',
+      content: `${C.green}Hand-written:${C.reset} Python`,
+    },
+    '/home/luyii/stack/hardware.txt': {
+      type: 'file',
+      content: `${C.orange}Hardware:${C.reset} ESP32, Raspberry Pi`,
+    },
+    '/home/luyii/projects': { type: 'dir', children: ['README.md'] },
+    '/home/luyii/projects/README.md': {
+      type: 'file',
+      content: `${C.gray}# projects${C.reset}\r\nBuilding web tools, scripts, and ESP32 gadgets.`,
+    },
+  };
 
-const cmds = {
-  help() {
-    writeLine(`<span class="comment">Commands:</span>`);
-    writeLine(`  <span class="py-hl">whoami</span> <span class="py-hl">ls</span> <span class="py-hl">neofetch</span> <span class="py-hl">cat</span> <span class="py-hl">echo &lt;text&gt;</span> <span class="py-hl">date</span> <span class="py-hl">clear</span>`);
-    writeLine(`  <span class="py-hl">claude</span> — open local Claude Code`);
-    writeLine(`  <span class="py-hl">codex</span> — open local CodeX`);
-  },
-  whoami() {
-    writeLine(`luyii / luyii-code-1 — Vibe Engineer`);
-  },
-  ls() {
-    writeLine(`<span class="py-hl">about.md</span>  <span class="py-hl">stack/</span>  <span class="py-hl">projects/</span>  <span class="py-hl">contact.txt</span>`);
-  },
-  neofetch() {
-    writeLine(`<span class="py-hl">        ▗▄▄▄▖▗▄▄▖</span>`);
-    writeLine(`<span class="py-hl">        ▐▛▀▀▘▐▛▀▘</span>   <span class="keyword">luyii</span>@<span class="string">github</span>`);
-    writeLine(`<span class="py-hl">        ▐▙▄▄▖▐▙▄▄▖</span>   <span class="comment">os</span>      <span class="string">Vibe OS</span>`);
-    writeLine(`<span class="py-hl">        ▀▀▀▀▘▀▀▀▀▘</span>   <span class="comment">shell</span>    <span class="string">zsh + Claude Code</span>`);
-    writeLine(`<span class="py-hl">                        </span>   <span class="comment">editor</span>   <span class="string">CodeX + Neovim</span>`);
-    writeLine(`<span class="py-hl">                        </span>   <span class="comment">uptime</span>   <span class="string">∞</span>`);
-  },
-  cat() {
-    writeLine(`<span class="keyword">const</span> <span class="func">luyii</span> = { name: <span class="string">"luyii"</span>, role: <span class="string">"Vibe Engineer"</span>, passion: <span class="string">"open-source"</span> };`);
-  },
-  date() { writeLine(new Date().toString()); },
-  echo(val) { writeLine(val || ''); },
-  clear() { log.innerHTML = ''; },
+  let cwd = '/home/luyii';
+  let line = '';
+  let cursor = 0;
+  let history = [];
+  let histIdx = -1;
 
-  claude() {
-    writeLine(`<span class="comment">Launching Claude Code...</span>`);
-    window.open('claude://', '_self');
-  },
-  codex() {
-    writeLine(`<span class="comment">Launching CodeX...</span>`);
-    window.open('codex://', '_self');
-  },
-};
+  const term = new Terminal({
+    cursorBlink: true,
+    cursorStyle: 'block',
+    scrollback: 2000,
+    fontFamily: '"JetBrains Mono","Fira Code","Cascadia Code",Consolas,monospace',
+    fontSize: 13.5,
+    lineHeight: 1.35,
+    theme: {
+      background: '#161b22',
+      foreground: '#c9d1d9',
+      cursor: '#d2a8ff',
+      cursorAccent: '#161b22',
+      selectionBackground: 'rgba(210,168,255,0.25)',
+      black: '#484f58',
+      red: '#ff7b72',
+      green: '#7ee787',
+      yellow: '#d29922',
+      blue: '#58a6ff',
+      magenta: '#d2a8ff',
+      cyan: '#a5d6ff',
+      white: '#c9d1d9',
+    },
+  });
 
-input.addEventListener('keydown', e => {
-  if (e.key !== 'Enter') return;
-  const raw = input.value.trim();
-  input.value = '';
+  const fitAddon = new FitAddon.FitAddon();
+  term.loadAddon(fitAddon);
 
-  writeLine(`<span class="path">~/luyii</span> <span class="pmark">❯</span> ${raw}`);
-  if (!raw) return;
+  const container = document.getElementById('terminal-container');
+  const titleEl = document.getElementById('term-title');
+  const profileStrip = document.getElementById('profile-strip');
 
-  const [cmd, ...args] = raw.split(/\s+/);
-  const val = args.join(' ');
+  term.open(container);
 
-  if (cmds[cmd]) {
-    cmds[cmd](val);
-  } else {
-    writeLine(`<span class="keyword">zsh:</span> command not found: <span class="string">${cmd}</span>  <span class="comment">(try </span><span class="py-hl">help</span><span class="comment">)</span>`);
+  function updateFit() {
+    fitAddon.fit();
+    titleEl.textContent = `luyii — zsh — ${term.cols}×${term.rows}`;
   }
-});
+  updateFit();
+  window.addEventListener('resize', updateFit);
 
-document.addEventListener('click', () => input.focus());
+  document.getElementById('toggle-badges').addEventListener('click', () => {
+    profileStrip.classList.toggle('collapsed');
+    requestAnimationFrame(updateFit);
+  });
+
+  function formatPath(p) {
+    return p.replace('/home/luyii', '~');
+  }
+
+  function promptText() {
+    return `${C.blue}${formatPath(cwd)}${C.reset} ${C.green}❯${C.reset} `;
+  }
+
+  function writePrompt() {
+    term.write(promptText());
+  }
+
+  function redrawLine() {
+    term.write('\r\x1b[2K' + promptText() + line);
+    const tail = line.length - cursor;
+    if (tail > 0) term.write(`\x1b[${tail}D`);
+  }
+
+  function resolvePath(target) {
+    if (!target || target === '~') return '/home/luyii';
+    if (target.startsWith('~/')) target = '/home/luyii/' + target.slice(2);
+    const base = target.startsWith('/') ? [] : cwd.split('/').filter(Boolean);
+    for (const part of target.split('/')) {
+      if (!part || part === '.') continue;
+      if (part === '..') base.pop();
+      else base.push(part);
+    }
+    return '/' + base.join('/');
+  }
+
+  function writeln(text = '') {
+    term.writeln(text);
+  }
+
+  function clearAll() {
+    // Wipe both visible viewport and full scrollback buffer
+    term.write('\x1b[2J\x1b[3J\x1b[H');
+    term.clear();
+  }
+
+  const CMDS = {
+    help() {
+      writeln(`${C.gray}Available commands:${C.reset}`);
+      writeln(`  ${C.green}whoami${C.reset}              show identity`);
+      writeln(`  ${C.green}ls${C.reset} [dir]            list files`);
+      writeln(`  ${C.green}cd${C.reset} [dir]            change directory`);
+      writeln(`  ${C.green}pwd${C.reset}                 print working directory`);
+      writeln(`  ${C.green}cat${C.reset} <file>          read a file`);
+      writeln(`  ${C.green}echo${C.reset} <text>         print text`);
+      writeln(`  ${C.green}neofetch${C.reset}            system info`);
+      writeln(`  ${C.green}uname${C.reset}               system name`);
+      writeln(`  ${C.green}date${C.reset}                current date & time`);
+      writeln(`  ${C.green}history${C.reset}             command history`);
+      writeln(`  ${C.green}clear${C.reset}               clear screen & scrollback (Ctrl+L)`);
+      writeln(`  ${C.green}gemini${C.reset} | ${C.green}codex${C.reset} | ${C.green}deepseek${C.reset}  AI workflow info`);
+    },
+    whoami() {
+      writeln('luyii / luyii-code-1 — Vibe Engineer');
+    },
+    pwd() {
+      writeln(cwd);
+    },
+    ls(args) {
+      const target = resolvePath(args[0] || '.');
+      const node = FS[target];
+      if (!node) {
+        writeln(`${C.red}ls:${C.reset} ${args[0]}: No such file or directory`);
+        return;
+      }
+      if (node.type === 'file') {
+        writeln(args[0]);
+        return;
+      }
+      const out = node.children.map(name => {
+        const child = FS[`${target}/${name}`];
+        return child && child.type === 'dir' ? `${C.blue}${name}/${C.reset}` : `${C.green}${name}${C.reset}`;
+      });
+      writeln(out.join('  '));
+    },
+    cd(args) {
+      const target = resolvePath(args[0] || '~');
+      const node = FS[target];
+      if (!node) {
+        writeln(`${C.red}cd:${C.reset} no such file or directory: ${args[0]}`);
+        return;
+      }
+      if (node.type !== 'dir') {
+        writeln(`${C.red}cd:${C.reset} not a directory: ${args[0]}`);
+        return;
+      }
+      cwd = target;
+    },
+    cat(args) {
+      if (!args.length) {
+        writeln(`${C.red}cat:${C.reset} missing file operand (try ${C.green}cat about.md${C.reset})`);
+        return;
+      }
+      const target = resolvePath(args[0]);
+      const node = FS[target];
+      if (!node) {
+        writeln(`${C.red}cat:${C.reset} ${args[0]}: No such file or directory`);
+        return;
+      }
+      if (node.type === 'dir') {
+        writeln(`${C.red}cat:${C.reset} ${args[0]}: Is a directory`);
+        return;
+      }
+      writeln(node.content);
+    },
+    echo(args) {
+      writeln(args.join(' '));
+    },
+    date() {
+      writeln(new Date().toString());
+    },
+    uname() {
+      writeln('VibeOS 2026 x86_64 xterm.js-tty');
+    },
+    history() {
+      history.forEach((cmd, idx) => writeln(`  ${C.gray}${String(idx + 1).padStart(3)}${C.reset}  ${cmd}`));
+    },
+    neofetch() {
+      writeln(`${C.green}  ▗▄▄▄▖▗▄▄▖${C.reset}    ${C.red}luyii${C.reset}@${C.sky}luyii.pages.dev${C.reset}`);
+      writeln(`${C.green}  ▐▛▀▀▘▐▛▀▘${C.reset}    ${C.gray}os${C.reset}      ${C.sky}Vibe OS${C.reset}`);
+      writeln(`${C.green}  ▐▙▄▄▖▐▙▄▄▖${C.reset}   ${C.gray}shell${C.reset}   ${C.sky}zsh (xterm.js)${C.reset}`);
+      writeln(`${C.green}  ▀▀▀▀▘▀▀▀▀▘${C.reset}   ${C.gray}ai${C.reset}      ${C.purple}Gemini + Codex + DeepSeek Harness${C.reset}`);
+      writeln(`               ${C.gray}code${C.reset}    ${C.green}Python (hand-written)${C.reset}`);
+      writeln(`               ${C.gray}hw${C.reset}      ${C.orange}ESP32 / Raspberry Pi${C.reset}`);
+    },
+    gemini() {
+      writeln(`${C.purple}Gemini${C.reset} — active in daily dev workflow.`);
+    },
+    codex() {
+      writeln(`${C.purple}Codex${C.reset} — active in daily dev workflow.`);
+      window.open('codex://', '_self');
+    },
+    deepseek() {
+      writeln(`${C.purple}DeepSeek Harness${C.reset} — active in daily dev workflow.`);
+    },
+    clear() {
+      clearAll();
+    },
+    exit() {
+      writeln(`${C.gray}logout${C.reset}`);
+    },
+  };
+
+  function runCommand(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    history.push(trimmed);
+    histIdx = history.length;
+    const [cmd, ...args] = trimmed.split(/\s+/);
+    if (CMDS[cmd]) {
+      CMDS[cmd](args);
+    } else {
+      writeln(`${C.red}zsh:${C.reset} command not found: ${C.sky}${cmd}${C.reset}  ${C.gray}(try ${C.green}help${C.gray})${C.reset}`);
+    }
+  }
+
+  function handleTab() {
+    const before = line.slice(0, cursor);
+    const parts = before.split(/\s+/);
+    if (parts.length <= 1) {
+      const prefix = parts[0] || '';
+      const matches = Object.keys(CMDS).filter(c => c.startsWith(prefix));
+      if (matches.length === 1) {
+        const rest = line.slice(cursor);
+        line = matches[0] + ' ' + rest;
+        cursor = matches[0].length + 1;
+        redrawLine();
+      } else if (matches.length > 1) {
+        writeln('');
+        writeln(matches.join('  '));
+        writePrompt();
+        term.write(line);
+      }
+      return;
+    }
+    const token = parts[parts.length - 1];
+    const dir = FS[cwd];
+    if (dir && dir.type === 'dir') {
+      const matches = dir.children.filter(name => name.startsWith(token));
+      if (matches.length === 1) {
+        const suffix = matches[0].slice(token.length);
+        line = line.slice(0, cursor) + suffix + line.slice(cursor);
+        cursor += suffix.length;
+        redrawLine();
+      } else if (matches.length > 1) {
+        writeln('');
+        writeln(matches.join('  '));
+        writePrompt();
+        term.write(line);
+      }
+    }
+  }
+
+  term.onData(data => {
+    for (let i = 0; i < data.length; i++) {
+      const ch = data[i];
+      // Escape sequences (arrow keys, home, end)
+      if (ch === '\x1b' && data[i + 1] === '[') {
+        const seq = data[i + 2];
+        i += 2;
+        if (seq === 'A') { // Up
+          if (histIdx > 0) {
+            histIdx--;
+            line = history[histIdx];
+            cursor = line.length;
+            redrawLine();
+          }
+        } else if (seq === 'B') { // Down
+          if (histIdx < history.length - 1) {
+            histIdx++;
+            line = history[histIdx];
+            cursor = line.length;
+          } else {
+            histIdx = history.length;
+            line = '';
+            cursor = 0;
+          }
+          redrawLine();
+        } else if (seq === 'D' && cursor > 0) { // Left
+          cursor--;
+          term.write('\x1b[D');
+        } else if (seq === 'C' && cursor < line.length) { // Right
+          cursor++;
+          term.write('\x1b[C');
+        } else if (seq === 'H') { // Home
+          cursor = 0;
+          redrawLine();
+        } else if (seq === 'F') { // End
+          cursor = line.length;
+          redrawLine();
+        }
+        continue;
+      }
+
+      if (ch === '\r') { // Enter
+        writeln('');
+        const cmd = line;
+        line = '';
+        cursor = 0;
+        runCommand(cmd);
+        writePrompt();
+      } else if (ch === '\x7f') { // Backspace
+        if (cursor > 0) {
+          line = line.slice(0, cursor - 1) + line.slice(cursor);
+          cursor--;
+          redrawLine();
+        }
+      } else if (ch === '\x03') { // Ctrl+C
+        writeln('^C');
+        line = '';
+        cursor = 0;
+        writePrompt();
+      } else if (ch === '\x0c') { // Ctrl+L
+        clearAll();
+        writePrompt();
+        term.write(line);
+      } else if (ch === '\x01') { // Ctrl+A
+        cursor = 0;
+        redrawLine();
+      } else if (ch === '\x05') { // Ctrl+E
+        cursor = line.length;
+        redrawLine();
+      } else if (ch === '\x15') { // Ctrl+U
+        line = line.slice(cursor);
+        cursor = 0;
+        redrawLine();
+      } else if (ch === '\t') { // Tab
+        handleTab();
+      } else if (ch >= ' ') {
+        line = line.slice(0, cursor) + ch + line.slice(cursor);
+        cursor++;
+        if (cursor === line.length) {
+          term.write(ch);
+        } else {
+          redrawLine();
+        }
+      }
+    }
+  });
+
+  // Boot banner
+  writeln(FS['/home/luyii/about.md'].content);
+  writeln('');
+  writeln(`${C.gray}Type ${C.green}help${C.gray} for commands, ${C.green}Tab${C.gray} to autocomplete, ${C.green}Ctrl+L${C.gray} to clear.${C.reset}`);
+  writeln('');
+  writePrompt();
+  term.focus();
+})();
 </script>
 </body>
 </html>
