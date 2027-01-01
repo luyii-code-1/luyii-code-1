@@ -76,14 +76,9 @@ I write **Python** by hand, orchestrate **Gemini**, **Codex**, and **DeepSeek Ha
   </tbody>
 </table>
 
-<h3 align="center">📊 GitHub Telemetry</h3>
-<p align="center">
-  <img alt="GitHub Stats" src="https://github-readme-stats.vercel.app/api?username=luyii-code-1&show_icons=true&theme=dark&hide_title=true&rank_icon=percentile" height="150" />
-  <img alt="Top Languages" src="https://github-readme-stats.vercel.app/api/top-langs/?username=luyii-code-1&layout=compact&theme=dark" height="150" />
-</p>
 
 <p align="center">
-  <a href="https://luyii.pages.dev"><img alt="Terminal" src="https://img.shields.io/badge/Interactive_TTY-luyii.pages.dev-7EE787?logo=gnometerminal&logoColor=000&style=flat-square" /></a>
+  <a href="https://www.luyii.cn"><img alt="Terminal" src="https://img.shields.io/badge/Interactive_TTY-luyii.pages.dev-7EE787?logo=gnometerminal&logoColor=000&style=flat-square" /></a>
   <a href="mailto:root@luyii.cn"><img alt="Email" src="https://img.shields.io/badge/Email-root@luyii.cn-005FF9?logo=maildotru&logoColor=fff&style=flat-square" /></a>
   <a href="https://github.com/luyii-code-1"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-luyii--code--1-181717?logo=github&logoColor=fff&style=flat-square" /></a>
 </p>
